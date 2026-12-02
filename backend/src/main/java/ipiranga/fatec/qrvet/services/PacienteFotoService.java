@@ -96,6 +96,14 @@ public class PacienteFotoService {
         return readPhoto(admission.getPaciente());
     }
 
+    @Transactional(readOnly = true)
+    @PreAuthorize("permitAll()")
+    public byte[] readByTutorToken(UUID token) {
+        var admission = admissions.findByUuidToken(token)
+                .orElseThrow(() -> new ResourceNotFoundException("Hospitalization not found."));
+        return readPhoto(admission.getPaciente());
+    }
+
     private byte[] readPhoto(Paciente patient) {
         if (patient.getFotoArquivo() == null) throw new ResourceNotFoundException("Paciente sem foto.");
         try { return Files.readAllBytes(directory.resolve(patient.getFotoArquivo())); }

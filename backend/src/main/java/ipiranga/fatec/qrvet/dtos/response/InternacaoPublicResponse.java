@@ -6,6 +6,7 @@ import java.time.Instant;
 
 public record InternacaoPublicResponse(
         String pacienteNome,
+        boolean temFoto,
         String especie,
         String raca,
         String sexo,
@@ -22,6 +23,7 @@ public record InternacaoPublicResponse(
                                                PageResponse<EvolucaoPublicResponse> evolucoes) {
         return new InternacaoPublicResponse(
                 internacao.getPaciente().getNome(),
+                internacao.getPaciente().getFotoArquivo() != null,
                 internacao.getPaciente().getEspecie(),
                 internacao.getPaciente().getRaca(),
                 internacao.getPaciente().getSexo(),

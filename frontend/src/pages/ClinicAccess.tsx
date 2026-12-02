@@ -19,6 +19,7 @@ import {
   ResourceState,
   StatusBadge,
 } from '../components/ClinicUI'
+import { PatientPhoto } from '../components/PatientEditor'
 import { readableError, request, type User } from '../services/api'
 import { allPages, clinicApi, dateTime, downloadBlob, toEndOfDayIso, toStartOfDayIso, type AuditLog, type Session } from '../services/clinic'
 import '../styles/clinical-records.css'
@@ -62,9 +63,12 @@ export function PublicHospitalization() {
           <>
             <section className="public-patient">
               <div className="clinic-section-heading">
-                <span className="clinic-avatar large">
-                  <PawPrint size={30} />
-                </span>
+                <PatientPhoto
+                  name={i.pacienteNome}
+                  version={i.temFoto ? i.consultadoEm : null}
+                  path={`/public/internacoes/qr/${encodeURIComponent(token)}/foto`}
+                  authenticated={false}
+                />
                 <StatusBadge status={i.status} />
               </div>
               <h1>{i.pacienteNome}</h1>

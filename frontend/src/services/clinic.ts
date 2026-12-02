@@ -122,6 +122,7 @@ export type Medicacao = {
 }
 export type PublicInternacao = {
   pacienteNome: string
+  temFoto: boolean
   especie: string
   raca: string
   sexo: string

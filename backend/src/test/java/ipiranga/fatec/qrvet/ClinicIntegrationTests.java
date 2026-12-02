@@ -561,14 +561,25 @@ class ClinicIntegrationTests {
         long admissionId = admission.get("id").asLong();
         String admissionPhotoPath = "/v1/internacoes/" + admissionId + "/foto";
         String path = "/v1/pacientes/" + id + "/foto";
+        String publicPath = "/v1/public/internacoes/qr/" + admission.get("uuidToken").asText();
+        String publicPhotoPath = publicPath + "/foto";
         perform(get(admissionPhotoPath), assistant).andExpect(status().isNotFound());
+        perform(get(publicPath), null).andExpect(status().isOk()).andExpect(jsonPath("$.temFoto").value(false));
+        perform(get(publicPhotoPath), null).andExpect(status().isNotFound());
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         ImageIO.write(new BufferedImage(24, 24, BufferedImage.TYPE_INT_RGB), "png", output);
         MockMultipartFile photo = new MockMultipartFile("foto", "../../foto.png", "image/png", output.toByteArray());
         mvc.perform(multipart(path).file(photo).header("Authorization", "Bearer " + tokens.generateAccessToken(receptionist, Instant.now()))
                 .cookie(new Cookie("XSRF-TOKEN", "test-csrf")).header("X-XSRF-TOKEN", "test-csrf"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.fotoVersao").isNotEmpty());
-        perform(get(path), receptionist).andExpect(status().isOk()).andExpect(content().contentType("image/jpeg"));
+        byte[] storedPhoto = perform(get(path), receptionist).andExpect(status().isOk())
+                .andExpect(content().contentType("image/jpeg")).andReturn().getResponse().getContentAsByteArray();
+        perform(get(publicPath), null).andExpect(status().isOk()).andExpect(jsonPath("$.temFoto").value(true))
+                .andExpect(jsonPath("$.fotoVersao").doesNotExist());
+        perform(get(publicPhotoPath), null).andExpect(status().isOk())
+                .andExpect(content().contentType("image/jpeg")).andExpect(content().bytes(storedPhoto))
+                .andExpect(header().string("Cache-Control", "no-store"));
+        perform(get("/v1/public/internacoes/qr/" + UUID.randomUUID() + "/foto"), null).andExpect(status().isNotFound());
         for (User user : List.of(admin, vet, receptionist, assistant)) {
             perform(get(admissionPhotoPath), user).andExpect(status().isOk())
                     .andExpect(content().contentType("image/jpeg")).andExpect(header().string("Cache-Control", "no-store"));
@@ -586,6 +597,8 @@ class ClinicIntegrationTests {
                 .cookie(new Cookie("XSRF-TOKEN", "test-csrf")).header("X-XSRF-TOKEN", "test-csrf"))
                 .andExpect(status().isBadRequest());
         perform(delete(path), receptionist).andExpect(status().isNoContent());
+        perform(get(publicPath), null).andExpect(status().isOk()).andExpect(jsonPath("$.temFoto").value(false));
+        perform(get(publicPhotoPath), null).andExpect(status().isNotFound());
         perform(get(path), vet).andExpect(status().isNotFound());
         perform(get(admissionPhotoPath), assistant).andExpect(status().isNotFound());
         perform(get("/v1/internacoes/" + admissionId), vet).andExpect(jsonPath("$.fotoVersao").isEmpty());
