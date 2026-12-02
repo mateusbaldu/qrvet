@@ -5,20 +5,30 @@ import { ApiError, readableError, request } from '../services/api'
 import { tutorFields, uploadPhoto } from '../services/patientForm'
 import { clinicApi, localDate, searchText, type Paciente, type Tutor } from '../services/clinic'
 
-export function PatientAvatar({ patient, large = false, compact = false, photoPath }: {
+export function PatientAvatar({ patient, large, compact, photoPath }: {
   patient: Pick<Paciente, 'id' | 'nome' | 'fotoVersao'>
   large?: boolean
   compact?: boolean
   photoPath?: string
 }) {
+  return <PatientPhoto name={patient.nome} version={patient.fotoVersao} path={photoPath ?? '/pacientes/' + patient.id + '/foto'} large={large} compact={compact} />
+}
+
+export function PatientPhoto({ name, version, path, authenticated = true, large = false, compact = false }: {
+  name: string
+  version: string | null
+  path: string
+  authenticated?: boolean
+  large?: boolean
+  compact?: boolean
+}) {
   const [photo, setPhoto] = useState<{ key: string; url: string } | null>(null)
-  const path = photoPath ?? '/pacientes/' + patient.id + '/foto'
-  const key = path + ':' + patient.fotoVersao
+  const key = path + ':' + version
   useEffect(() => {
     let active = true,
       url = ''
-    if (patient.fotoVersao)
-      request<Blob>(path, { responseType: 'blob' })
+    if (version)
+      request<Blob>(path, { responseType: 'blob', authenticated, retryAuthentication: authenticated })
         .then(blob => {
           if (active) {
             url = URL.createObjectURL(blob)
@@ -32,11 +42,11 @@ export function PatientAvatar({ patient, large = false, compact = false, photoPa
       active = false
       if (url) URL.revokeObjectURL(url)
     }
-  }, [path, patient.fotoVersao, key])
+  }, [path, version, key, authenticated])
   return (
     <span className={'clinic-avatar clinic-patient-photo' + (large ? ' large' : '') + (compact ? ' compact' : '')}>
       {photo?.key === key ? (
-        <img src={photo.url} alt={'Foto de ' + patient.nome} onError={() => setPhoto(null)} />
+        <img src={photo.url} alt={'Foto de ' + name} onError={() => setPhoto(null)} />
       ) : (
         <span className="clinic-photo-placeholder">
           <PawPrint size={compact ? 20 : large ? 48 : 32} aria-hidden="true" />

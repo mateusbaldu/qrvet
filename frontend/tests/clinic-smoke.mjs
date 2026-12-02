@@ -211,6 +211,7 @@ await page.route('**/qrvet/api/v1/**', async route => {
         id: foods.length + 1,
         dataHoraRegistro: '2026-09-21T15:00:00Z',
         usuarioId: 2,
+        responsavelNome: 'Marina Silva',
       }
       foods.unshift(item)
       return send(item, 201)
@@ -442,6 +443,7 @@ try {
   await fill({ alimento: 'Ração úmida', quantidade: '40 g', aceitacaoObservacao: 'Boa aceitação' })
   await save()
   await page.getByRole('heading', { name: 'Alimentação registrada', exact: true }).waitFor()
+  await page.getByText('Registrada por Marina Silva · Boa aceitação', { exact: true }).waitFor()
   await shot('hospitalization')
   await visit('/inicio')
   await page.getByText('Luna', { exact: true }).waitFor()
