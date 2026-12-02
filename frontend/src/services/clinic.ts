@@ -100,9 +100,10 @@ export type Jejum = {
 }
 export type Alimentacao = {
   id: number
+  responsavelNome: string
   alimento: string
   quantidade: string
-  aceitacaoObservacao: string
+  aceitacaoObservacao: string | null
   dataHoraRegistro: string
   usuarioId: number
 }

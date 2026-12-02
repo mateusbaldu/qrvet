@@ -168,8 +168,10 @@ class ClinicIntegrationTests {
         String publicPath = "/v1/public/internacoes/qr/" + admission.get("uuidToken").asText();
         perform(get(publicPath), null).andExpect(status().isOk()).andExpect(jsonPath("$.jejumAtivo").value(true)).andExpect(jsonPath("$.tutorId").doesNotExist());
         perform(put("/v1/internacoes/" + id + "/jejum/encerrar"), assistant).andExpect(status().isOk());
-        perform(post("/v1/internacoes/" + id + "/alimentacao").content("{\"alimento\":\"Ração\",\"quantidade\":\"40 g\",\"aceitacaoObservacao\":\"Boa\"}"), assistant).andExpect(status().isCreated());
-        perform(get("/v1/internacoes/" + id + "/alimentacao"), vet).andExpect(jsonPath("$[0].quantidade").value("40 g"));
+        perform(post("/v1/internacoes/" + id + "/alimentacao").content("{\"alimento\":\"Ração\",\"quantidade\":\"40 g\",\"aceitacaoObservacao\":\"Boa\"}"), assistant)
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.responsavelNome").value(assistant.getName()));
+        perform(get("/v1/internacoes/" + id + "/alimentacao"), vet).andExpect(jsonPath("$[0].quantidade").value("40 g"))
+                .andExpect(jsonPath("$[0].responsavelNome").value(assistant.getName()));
         perform(post("/v1/internacoes/" + id + "/jejum").content("{\"motivo\":\"Outro exame\"}"), vet).andExpect(status().isCreated());
         perform(put("/v1/internacoes/" + id + "/encerrar").content("{\"statusEncerramento\":\"ALTA\"}"), receptionist).andExpect(status().isOk());
         perform(get(publicPath), null).andExpect(jsonPath("$.status").value("ALTA")).andExpect(jsonPath("$.jejumAtivo").value(false));
@@ -408,7 +410,8 @@ class ClinicIntegrationTests {
                 .andExpect(jsonPath("$.concluidaEm").isNotEmpty());
         perform(put(path + "/concluir").content("{}"), vet).andExpect(status().isOk());
         perform(get("/v1/internacoes/" + id + "/alimentacao"), vet).andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].aceitacaoObservacao").value("Boa aceitação"));
+                .andExpect(jsonPath("$[0].aceitacaoObservacao").value("Boa aceitação"))
+                .andExpect(jsonPath("$[0].responsavelNome").value(assistant.getName()));
         perform(put(path + "/cancelar").content("{\"motivo\":\"Erro\"}"), vet).andExpect(status().isConflict());
         perform(get("/v1/alimentacao/agenda").param("inicio", time.minusSeconds(7200).toString()).param("fim", time.toString()), receptionist)
                 .andExpect(status().isForbidden());

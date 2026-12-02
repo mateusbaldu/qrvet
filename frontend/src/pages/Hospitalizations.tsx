@@ -575,7 +575,9 @@ export function CarePanel({ id, admission }: { id: string; admission?: Internaca
           date: f.dataHoraRegistro,
           title: 'Alimentação registrada',
           detail: f.alimento + ' · ' + f.quantidade,
-          note: f.aceitacaoObservacao,
+          note: [f.responsavelNome && `Registrada por ${f.responsavelNome}`, f.aceitacaoObservacao]
+            .filter(Boolean)
+            .join(' · '),
           tone: 'food',
         })),
         ...resource.data.medications.map(m => ({
